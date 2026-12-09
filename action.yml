@@ -1,0 +1,30 @@
+name: "Augelith SBOM scan"
+description: "Check your SBOM for known and actively exploited vulnerabilities (CRA 24-hour reporting). Your SBOM stays in your runner."
+author: "Augelith"
+branding:
+  icon: "shield"
+  color: "orange"
+inputs:
+  sbom:
+    description: "Path to the SBOM (CycloneDX or SPDX JSON)"
+    required: true
+  fail-on:
+    description: "Fail the step on: exploited (default), any, or none"
+    required: false
+    default: "exploited"
+outputs:
+  vulnerable:
+    description: "Number of components with known vulnerabilities"
+    value: ${{ steps.scan.outputs.vulnerable }}
+  exploited:
+    description: "Number of components with an actively exploited vulnerability"
+    value: ${{ steps.scan.outputs.exploited }}
+runs:
+  using: "composite"
+  steps:
+    - id: scan
+      shell: bash
+      run: python3 "$GITHUB_ACTION_PATH/augelith_sbom_scan.py" "$INPUT_SBOM" --fail-on "$INPUT_FAIL_ON"
+      env:
+        INPUT_SBOM: ${{ inputs.sbom }}
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
